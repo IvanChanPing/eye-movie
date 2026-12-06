@@ -27,15 +27,11 @@ public sealed partial class ProjectsPage : UserControl
     private int _generation;  // bumps on every close so a stale delayed hand-off is dropped
 
     public event Action<string>? ProjectsSearch;
-    public event Action? MediaRequested;
-    public event Action? ProjectsRequested;
     public event Action? LibraryRequested;
     public event Action<int>? ProjectCreateRequested;
 
     public ProjectsPage() => InitializeComponent();
 
-    private void MediaTab_Click(object sender, RoutedEventArgs e) => MediaRequested?.Invoke();
-    private void ProjectsTab_Click(object sender, RoutedEventArgs e) => ProjectsRequested?.Invoke();
     private void LibraryButton_Click(object sender, RoutedEventArgs e) => LibraryRequested?.Invoke();
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ProjectsSearch?.Invoke(SearchBox.Text);
 

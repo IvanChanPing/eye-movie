@@ -24,8 +24,13 @@ public sealed partial class MainWindow : Window
         AppWindow.MoveAndResize(new RectInt32(area.X + (area.Width - w) / 2, area.Y + (area.Height - h) / 2, w, h));
 
         Projects.ProjectsSearch += q => AppLog.Info("host", $"projects-search query={q}");
-        Projects.MediaRequested += () => AppLog.Info("host", "media-request");
-        Projects.ProjectsRequested += () => AppLog.Info("host", "projects-request");
+        Toolbar.MediaRequested += () => AppLog.Info("host", "media-request (toggleModes: Media)");
+        Toolbar.ProjectsRequested += () => AppLog.Info("host", "projects-request (toggleModes: Projects)");
+        Toolbar.AllProjectsRequested += () => AppLog.Info("host", "doAllProjects");
+        Toolbar.ToggleLibraryRequested += () => AppLog.Info("host", "toggleLibrary");
+        Toolbar.ImportRequested += () => AppLog.Info("host", "showImportPanel");
+        Toolbar.ProgressInfoRequested += () => AppLog.Info("host", "doProgressIndicatorInformation");
+        Toolbar.ShareRequested += () => AppLog.Info("host", "shareDestinationPicker");
         Projects.LibraryRequested += () => AppLog.Info("host", "project-library-request");
         Projects.ProjectCreateRequested += t => AppLog.Info("host", $"project-create-request type={t}");
     }

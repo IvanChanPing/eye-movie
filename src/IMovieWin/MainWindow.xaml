@@ -1,4 +1,5 @@
-<!-- Purpose: the one app window. Hosts the Projects start screen; later slices add
+<!-- Purpose: the one app window. Hosts the toolbar (CEToolbarModule) above the Projects
+     start screen (CEAllProjectsContainerModule); later slices add
      the editor/media workspaces. Title bar and window chrome are Windows-owned
      (the template marks the Mac menu bar/titlebar as host-owned). -->
 <Window
@@ -8,6 +9,11 @@
     xmlns:views="using:IMovieWin.Views"
     Title="Eye Movie">
     <Grid RequestedTheme="Dark" Background="{StaticResource PageBrush}">
-        <views:ProjectsPage x:Name="Projects" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <views:ToolbarView x:Name="Toolbar" Grid.Row="0" />
+        <views:ProjectsPage x:Name="Projects" Grid.Row="1" />
     </Grid>
 </Window>

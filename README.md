@@ -8,7 +8,8 @@ It is built from the iMovie research and browser template in
 No Apple code, fonts or images are included.
 
 ## Status
-- Slice 1: Projects start screen and Movie/Trailer picker.
+- Slice 1: Projects start screen (iMovie toolbar + projects header from the REA layout files) and
+  the Movie/Trailer picker.
 
 ## Build
 Windows only (WinUI 3 XAML compiles only on Windows). GitHub Actions builds every

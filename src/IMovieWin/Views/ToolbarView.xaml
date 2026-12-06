@@ -1,0 +1,69 @@
+<!--
+  Purpose: the window toolbar, ported from Mac iMovie 10.4.2 CEToolbarModule.nib (REA evidence
+  ev_30ffa17a…, outlets/actions from imovie-rebuild/starting-ui/REVERSE_SLICE.json).
+  REA structure (design size CEToolbarView 1200x39):
+    left  _leftToolbarItemView  NSStackView 172x24 spacing 9:
+          _allProjectsButton "Projects" 66x27 -> doAllProjects:
+          _toggleLibraryButton 47x23 -> toggleLibrary:     _importButton 47x23 -> showImportPanel:
+    mid   _middleToolbarItemView 542x28: _toggleModesSegmentedControl 236x22 "Media" | "Projects"
+          -> toggleModes: (on a CEToolbarSegmentedControlBackgroundView 396x28); _projectTitle "Title"
+          NSTextField 544x24, white text, centred
+    right _rightToolbarItemView NSStackView 77x22 spacing 10:
+          _progressIndicatorButton 22x22 -> doProgressIndicatorInformation:
+          _shareButton 47x23 -> shareDestinationPicker:
+  Visible state = the original Projects-screen capture (run 47663651876 shot 2): only the
+  Media|Projects switch (Projects selected) and a disabled Share button are shown; the left group,
+  title and progress button are hidden. Pixel sizes of the switch follow the capture (runtime
+  size), not the 236px nib design frame.
+-->
+<UserControl
+    x:Class="IMovieWin.Views.ToolbarView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Height="39" Background="{StaticResource ToolbarBrush}" BorderBrush="{StaticResource ToolbarEdgeBrush}" BorderThickness="0,0,0,1">
+        <Grid>
+            <StackPanel x:Name="LeftItems" Orientation="Horizontal" Spacing="9" Margin="12,0,0,0"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed">
+                <Button x:Name="AllProjectsButton" AutomationProperties.AutomationId="AllProjectsButton" Content="Projects"
+                        Width="66" Height="27" Click="AllProjects_Click" />
+                <Button x:Name="ToggleLibraryButton" AutomationProperties.AutomationId="ToggleLibraryButton"
+                        AutomationProperties.Name="Libraries" Width="47" Height="23" Padding="0" Click="ToggleLibrary_Click">
+                    <FontIcon Glyph="&#xE8F1;" FontSize="12" />
+                </Button>
+                <Button x:Name="ImportButton" AutomationProperties.AutomationId="ImportButton"
+                        AutomationProperties.Name="Import" Width="47" Height="23" Padding="0" Click="Import_Click">
+                    <FontIcon Glyph="&#xE896;" FontSize="12" />
+                </Button>
+            </StackPanel>
+
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel x:Name="ModeSwitch" Orientation="Horizontal" Spacing="7" AutomationProperties.Name="Mode">
+                    <Button x:Name="MediaTab" AutomationProperties.AutomationId="MediaTab" Content="Media"
+                            Style="{StaticResource TabButtonStyle}" Background="Transparent"
+                            Foreground="{StaticResource SecondaryTextBrush}" Click="MediaTab_Click" />
+                    <Button x:Name="ProjectsTab" AutomationProperties.AutomationId="ProjectsTab" Content="Projects"
+                            Style="{StaticResource TabButtonStyle}" Background="{StaticResource TabSelectedBrush}"
+                            Foreground="{StaticResource PrimaryTextBrush}" Click="ProjectsTab_Click" />
+                </StackPanel>
+                <TextBlock x:Name="ProjectTitle" AutomationProperties.AutomationId="ProjectTitle" Visibility="Collapsed"
+                           Foreground="White" FontSize="13" HorizontalAlignment="Center" TextAlignment="Center" />
+            </Grid>
+
+            <StackPanel x:Name="RightItems" Orientation="Horizontal" Spacing="10" Margin="0,0,8,0"
+                        HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="ProgressButton" AutomationProperties.AutomationId="ProgressButton"
+                        AutomationProperties.Name="Progress" Width="22" Height="22" Padding="0" Visibility="Collapsed"
+                        Style="{StaticResource BareButtonStyle}" Click="Progress_Click">
+                    <FontIcon Glyph="&#xE9F5;" FontSize="10" />
+                </Button>
+                <Button x:Name="ShareButton" AutomationProperties.AutomationId="ShareButton" AutomationProperties.Name="Share"
+                        Style="{StaticResource BareButtonStyle}" Width="47" Height="23" IsEnabled="False" Opacity="0.35"
+                        Click="Share_Click">
+                    <Viewbox Width="15" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Data="M5,8 H3 V20 H15 V8 H13 M9,14 V1 M5,5 L9,1 L13,5" Stroke="#BFBFBF" StrokeThickness="1" />
+                    </Viewbox>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

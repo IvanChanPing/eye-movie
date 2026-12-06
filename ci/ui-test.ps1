@@ -14,6 +14,16 @@ public static class Input {
   [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint f, UIntPtr e);
   public static void Click(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(150); mouse_event(2,0,0,0,UIntPtr.Zero); mouse_event(4,0,0,0,UIntPtr.Zero); }
   public static void Key(byte vk) { keybd_event(vk,0,0,UIntPtr.Zero); keybd_event(vk,0,2,UIntPtr.Zero); }
+  // Screen capture via GDI BitBlt with SRCCOPY|CAPTUREBLT so layered/popup windows (WinUI flyouts) are
+  // included. Graphics.CopyFromScreen rejects the combined CopyPixelOperation value on .NET (invalid enum).
+  [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr hWnd);
+  [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+  [DllImport("gdi32.dll", SetLastError = true)] static extern bool BitBlt(IntPtr dst, int x, int y, int w, int h, IntPtr src, int sx, int sy, int rop);
+  public static void Capture(IntPtr dst, int left, int top, int w, int h) {
+    IntPtr screen = GetDC(IntPtr.Zero);
+    try { if (!BitBlt(dst, 0, 0, w, h, screen, left, top, 0x00CC0020 | 0x40000000)) throw new Exception("BitBlt failed: " + Marshal.GetLastWin32Error()); }
+    finally { ReleaseDC(IntPtr.Zero, screen); }
+  }
 }
 "@
 [Input]::SetProcessDPIAware() | Out-Null
@@ -29,8 +39,8 @@ function Shot($name) {
   $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   $g = [System.Drawing.Graphics]::FromImage($bmp)
-  # CaptureBlt: include layered/popup windows (WinUI flyouts can be separate top-level windows).
-  $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size, [System.Drawing.CopyPixelOperation]'SourceCopy, CaptureBlt')
+  $hdc = $g.GetHdc()
+  try { [Input]::Capture($hdc, $b.Left, $b.Top, $b.Width, $b.Height) } finally { $g.ReleaseHdc($hdc) }  # BitBlt SRCCOPY|CAPTUREBLT
   $bmp.Save((Join-Path $out "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
   $g.Dispose(); $bmp.Dispose()
 }
@@ -80,6 +90,14 @@ try {
     $rect = if ($e) { "$($e.Current.BoundingRectangle)" } else { 'missing' }
     Check "element-$id" ($null -ne $e) $rect
   }
+  # REA toolbar items that the original Projects capture does not show must be hidden here too.
+  foreach ($id in 'AllProjectsButton','ToggleLibraryButton','ImportButton','ProgressButton','ProjectTitle') {
+    $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)
+    $hit = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    Check "hidden-in-projects-mode-$id" ($null -eq $hit) $(if ($hit) { "visible at $($hit.Current.BoundingRectangle)" } else { 'not shown' })
+  }
+  $search = Find 'SearchBox' 2
+  if ($search) { $sr = $search.Current.BoundingRectangle; Check 'search-size-rea-137x22' ([math]::Abs($sr.Width - 137) -le 1 -and [math]::Abs($sr.Height - 22) -le 1) "$($sr.Width)x$($sr.Height)" }
   $share = Find 'ShareButton' 2
   if ($share) { Check 'share-disabled' (-not $share.Current.IsEnabled) "IsEnabled=$($share.Current.IsEnabled)" }
 
