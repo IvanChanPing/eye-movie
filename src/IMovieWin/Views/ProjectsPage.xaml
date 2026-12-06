@@ -69,7 +69,9 @@
                     Style="{StaticResource BareButtonStyle}" Padding="0,3" Click="LibraryButton_Click" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="3">
                     <TextBlock Text="All Projects" FontSize="13" Foreground="#DDDDDD" />
-                    <FontIcon Glyph="&#xE70D;" FontSize="9" Foreground="#DDDDDD" VerticalAlignment="Center" />
+                    <!-- Capture: Mac pop-up button arrows, up over down, lighter grey (#A5A5A5). -->
+                    <Path Data="M0.5,3.5 L3,1 L5.5,3.5 M0.5,6.5 L3,9 L5.5,6.5" Stroke="#A5A5A5" StrokeThickness="1.2"
+                          Width="6" Height="10" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <Grid VerticalAlignment="Center">
@@ -111,6 +113,10 @@
                                 <Setter Property="MinWidth" Value="310" />
                                 <Setter Property="MaxWidth" Value="310" />
                                 <Setter Property="Margin" Value="12,0,0,0" />
+                                <!-- Rows fill the full 310px; the default presenter otherwise shows a horizontal
+                                     scroll bar under them (seen in CI run for bf046bf). -->
+                                <Setter Property="ScrollViewer.HorizontalScrollMode" Value="Disabled" />
+                                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
                             </Style>
                         </Flyout.FlyoutPresenterStyle>
                         <StackPanel x:Name="PickerRows" XYFocusKeyboardNavigation="Enabled"
@@ -126,7 +132,7 @@
                                                   Stroke="{StaticResource PickerGlyphBrush}" StrokeThickness="2" />
                                         </Canvas>
                                     </Viewbox>
-                                    <StackPanel VerticalAlignment="Center" Width="220">
+                                    <StackPanel VerticalAlignment="Center" Width="218">
                                         <TextBlock Text="Movie" FontSize="13" FontWeight="SemiBold" />
                                         <TextBlock Text="Combine videos, photos, and music to make your own movie."
                                                    FontSize="11" LineHeight="15" TextWrapping="Wrap" Margin="0,2,0,0" />
@@ -144,7 +150,7 @@
                                                   Stroke="{StaticResource PickerGlyphBrush}" StrokeThickness="2" />
                                         </Canvas>
                                     </Viewbox>
-                                    <StackPanel VerticalAlignment="Center" Width="220">
+                                    <StackPanel VerticalAlignment="Center" Width="218">
                                         <TextBlock Text="Trailer" FontSize="13" FontWeight="SemiBold" />
                                         <TextBlock Text="Follow a template to create a Hollywood style movie trailer."
                                                    FontSize="11" LineHeight="15" TextWrapping="Wrap" Margin="0,2,0,0" />

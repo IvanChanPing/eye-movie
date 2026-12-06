@@ -11,6 +11,8 @@
     right _rightToolbarItemView NSStackView 77x22 spacing 10:
           _progressIndicatorButton 22x22 -> doProgressIndicatorInformation:
           _shareButton 47x23 -> shareDestinationPicker:
+  Window chrome is Mac style (user 2026-12-06): no Windows title bar; red/yellow/green buttons
+  drawn in the toolbar from the capture; empty toolbar space drags the window (MainWindow).
   Visible state = the original Projects-screen capture (run 47663651876 shot 2): only the
   Media|Projects switch (Projects selected) and a disabled Share button are shown; the left group,
   title and progress button are hidden. Pixel sizes of the switch follow the capture (runtime
@@ -22,7 +24,37 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Border Height="39" Background="{StaticResource ToolbarBrush}" BorderBrush="{StaticResource ToolbarEdgeBrush}" BorderThickness="0,0,0,1">
         <Grid>
-            <StackPanel x:Name="LeftItems" Orientation="Horizontal" Spacing="9" Margin="12,0,0,0"
+            <!-- Mac window: 1px #666 highlight along the top edge (capture row 31). -->
+            <Rectangle Height="1" VerticalAlignment="Top" Fill="{StaticResource ToolbarHighlightBrush}" />
+            <!-- Mac window buttons (capture: 12px circles at x13/33/53, 8px apart, centred in the toolbar).
+                 Red closes, yellow minimizes, green zooms (maximize/restore on Windows). Symbols show on hover. -->
+            <StackPanel x:Name="WindowButtons" Orientation="Horizontal" Spacing="8" Margin="13,0,0,0"
+                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                        PointerEntered="WindowButtons_PointerEntered" PointerExited="WindowButtons_PointerExited">
+                <Button x:Name="CloseWindowButton" AutomationProperties.AutomationId="WindowClose" AutomationProperties.Name="Close"
+                        Style="{StaticResource BareButtonStyle}" Padding="0" Click="CloseWindow_Click">
+                    <Grid Width="12" Height="12">
+                        <Ellipse Fill="#FF6057" />
+                        <TextBlock x:Name="CloseGlyph" Text="&#x2715;" FontSize="7" FontWeight="Bold" Foreground="#4D0000"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" />
+                    </Grid>
+                </Button>
+                <Button x:Name="MinimizeWindowButton" AutomationProperties.AutomationId="WindowMinimize" AutomationProperties.Name="Minimize"
+                        Style="{StaticResource BareButtonStyle}" Padding="0" Click="MinimizeWindow_Click">
+                    <Grid Width="12" Height="12">
+                        <Ellipse Fill="#FEBB31" />
+                        <Rectangle x:Name="MinimizeGlyph" Width="6" Height="1.2" Fill="#995700" Opacity="0" />
+                    </Grid>
+                </Button>
+                <Button x:Name="ZoomWindowButton" AutomationProperties.AutomationId="WindowZoom" AutomationProperties.Name="Zoom"
+                        Style="{StaticResource BareButtonStyle}" Padding="0" Click="ZoomWindow_Click">
+                    <Grid Width="12" Height="12">
+                        <Ellipse Fill="#2EC742" />
+                        <Path x:Name="ZoomGlyph" Data="M3,6.5 L3,3 L6.5,3 Z M9,5.5 L9,9 L5.5,9 Z" Fill="#006500" Opacity="0" />
+                    </Grid>
+                </Button>
+            </StackPanel>
+            <StackPanel x:Name="LeftItems" Orientation="Horizontal" Spacing="9" Margin="78,0,0,0"
                         HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed">
                 <Button x:Name="AllProjectsButton" AutomationProperties.AutomationId="AllProjectsButton" Content="Projects"
                         Width="66" Height="27" Click="AllProjects_Click" />
@@ -57,11 +89,13 @@
                     <FontIcon Glyph="&#xE9F5;" FontSize="10" />
                 </Button>
                 <Button x:Name="ShareButton" AutomationProperties.AutomationId="ShareButton" AutomationProperties.Name="Share"
-                        Style="{StaticResource BareButtonStyle}" Width="47" Height="23" IsEnabled="False" Opacity="0.35"
+                        Style="{StaticResource BareButtonStyle}" Width="47" Height="23" IsEnabled="False"
                         Click="Share_Click">
-                    <Viewbox Width="15" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Path Data="M5,8 H3 V20 H15 V8 H13 M9,14 V1 M5,5 L9,1 L13,5" Stroke="#BFBFBF" StrokeThickness="1" />
-                    </Viewbox>
+                    <!-- Capture: grey (#545454 while disabled) open-top box with an arrow rising out of it, ~11x15px. -->
+                    <Canvas Width="12" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Data="M3.5,6.5 H1.5 V15.5 H10.5 V6.5 H8.5 M6,11 V1 M3.5,3.5 L6,1 L8.5,3.5"
+                              Stroke="#545454" StrokeThickness="1.1" StrokeLineJoin="Round" />
+                    </Canvas>
                 </Button>
             </StackPanel>
         </Grid>

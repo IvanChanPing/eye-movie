@@ -14,6 +14,11 @@ public static class Input {
   [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint f, UIntPtr e);
   public static void Click(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(150); mouse_event(2,0,0,0,UIntPtr.Zero); mouse_event(4,0,0,0,UIntPtr.Zero); }
   public static void Key(byte vk) { keybd_event(vk,0,0,UIntPtr.Zero); keybd_event(vk,0,2,UIntPtr.Zero); }
+  public static void Drag(int x1, int y1, int x2, int y2) {
+    SetCursorPos(x1, y1); System.Threading.Thread.Sleep(200); mouse_event(2,0,0,0,UIntPtr.Zero); System.Threading.Thread.Sleep(200);
+    for (int i = 1; i <= 12; i++) { SetCursorPos(x1 + (x2 - x1) * i / 12, y1 + (y2 - y1) * i / 12); System.Threading.Thread.Sleep(40); }
+    System.Threading.Thread.Sleep(200); mouse_event(4,0,0,0,UIntPtr.Zero); System.Threading.Thread.Sleep(300);
+  }
   // Screen capture via GDI BitBlt with SRCCOPY|CAPTUREBLT so layered/popup windows (WinUI flyouts) are
   // included. Graphics.CopyFromScreen rejects the combined CopyPixelOperation value on .NET (invalid enum).
   [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr hWnd);
@@ -101,6 +106,24 @@ try {
   $share = Find 'ShareButton' 2
   if ($share) { Check 'share-disabled' (-not $share.Current.IsEnabled) "IsEnabled=$($share.Current.IsEnabled)" }
 
+  # Mac-style window: no Windows title bar, red/yellow/green buttons at the very top, toolbar drags the window.
+  $win = $root.Current.BoundingRectangle
+  $wc = Find 'WindowClose' 5; $wz = Find 'WindowZoom' 5; $wm = Find 'WindowMinimize' 5
+  Check 'mac-window-buttons' ($null -ne $wc -and $null -ne $wz -and $null -ne $wm) ''
+  if ($wc) { $cr = $wc.Current.BoundingRectangle; Check 'mac-buttons-at-window-top' (($cr.Y - $win.Y) -lt 25) "buttonTop=$($cr.Y) windowTop=$($win.Y)" }
+  $mt = (Find 'MediaTab').Current.BoundingRectangle; $zr = $wz.Current.BoundingRectangle
+  $gx = [int](($zr.Right + $mt.Left) / 2); $gy = [int]($mt.Y + $mt.Height / 2)
+  [Input]::Drag($gx, $gy, $gx + 150, $gy + 60)
+  $win2 = $root.Current.BoundingRectangle
+  Check 'toolbar-drags-window' ([math]::Abs(($win2.X - $win.X) - 150) -le 12 -and [math]::Abs(($win2.Y - $win.Y) - 60) -le 12) "moved $($win2.X - $win.X),$($win2.Y - $win.Y)"
+  Shot '01b-dragged'
+  ClickEl (Find 'WindowZoom'); Start-Sleep -Seconds 1
+  $win3 = $root.Current.BoundingRectangle
+  Check 'green-zooms' ((WaitLog 'zoom \(green\) -> Maximized' 5) -and $win3.Width -gt $win2.Width) "width $($win2.Width)->$($win3.Width)"
+  Shot '01c-zoomed'
+  ClickEl (Find 'WindowZoom'); Start-Sleep -Seconds 1
+  Check 'green-restores' (WaitLog 'zoom \(green\) -> Restored' 5) "width now $($root.Current.BoundingRectangle.Width)"
+
   # Search: click the box and type with the keyboard.
   ClickEl (Find 'SearchBox')
   Start-Sleep -Milliseconds 300
@@ -151,6 +174,10 @@ try {
   Check 'trailer-handoff' (WaitLog 'project-create-request type=2' 5) ''
   Shot '06-after-trailer'
   Check 'no-unhandled' (-not ((LogText) -match ' E ')) 'no error lines in app log'
+  # Red closes the app.
+  ClickEl (Find 'WindowClose')
+  $p.WaitForExit(8000) | Out-Null
+  Check 'red-closes-window' $p.HasExited "hasExited=$($p.HasExited)"
 }
 catch {
   Check 'script-exception' $false $_.Exception.Message
