@@ -1,0 +1,39 @@
+# Purpose: build the WinUI 3 app on a real Windows machine, launch it, drive it with
+# real mouse clicks and key presses, screenshot each step, and publish the app.
+# Artifacts: "ui-results" (screenshots, app.log, results.json) and "EyeMovie-x64"
+# (the runnable self-contained app folder).
+name: windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+jobs:
+  build-and-ui-test:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build (Release x64, self-contained)
+        shell: pwsh
+        env:
+          LOG_ENDPOINT: ${{ secrets.LOG_ENDPOINT }}
+        run: msbuild src/IMovieWin/IMovieWin.csproj /restore /m /v:m /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 "/p:LogEndpoint=$env:LOG_ENDPOINT"
+      - name: UI test (real clicks + screenshots)
+        shell: pwsh
+        run: ./ci/ui-test.ps1
+      - name: Upload UI results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-results
+          path: ui-results/
+      - name: Upload app
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EyeMovie-x64
+          path: src/IMovieWin/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64/

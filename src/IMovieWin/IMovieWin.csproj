@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Purpose: WinUI 3 desktop rebuild of the Mac iMovie 10.4.2 UI.
+       Unpackaged + self-contained (WindowsAppSDK and .NET bundled) so the built
+       folder runs on a plain Windows 10 1809+/11 x64 PC with no installs.
+       Layout copied from Microsoft's WindowsAppSDK-Samples
+       SelfContainedDeployment/cs2/cs-winui-unpackaged (SDK 2.4.0). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>IMovieWin</RootNamespace>
+    <AssemblyName>EyeMovie</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <WindowsPackageType>None</WindowsPackageType>
+    <SelfContained>true</SelfContained>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.4.0" />
+  </ItemGroup>
+  <!-- Log upload address is supplied at build time (CI secret LOG_ENDPOINT); never in source. -->
+  <ItemGroup Condition="'$(LogEndpoint)' != ''">
+    <AssemblyMetadata Include="LogEndpoint" Value="$(LogEndpoint)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+bin/
+obj/
+*.user
+.vs/
+ui-results/
+.hk-checkpoints/
+docs/JOURNAL.md
